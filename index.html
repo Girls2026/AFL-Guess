@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AFL Player Quiz">
+<meta name="theme-color" content="#0a0f1e">
+<title>AFL Player Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0f1e;--surface:#131929;--surface2:#1c2540;--surface3:#222d4a;
+  --border:rgba(255,255,255,0.08);--text:#f0f4ff;--muted:rgba(240,244,255,0.45);
+  --accent:#f5a623;--green:#3ecf6e;--red:#f05252;--blue:#4a9eff;--purple:#a78bfa;
+  --green-bg:rgba(62,207,110,0.12);--red-bg:rgba(240,82,82,0.12);
+  --blue-bg:rgba(74,158,255,0.12);--purple-bg:rgba(167,139,250,0.12);
+  --radius:14px;--radius-sm:8px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Barlow',sans-serif;overscroll-behavior:none;}
+body{display:flex;flex-direction:column;min-height:100vh;min-height:-webkit-fill-available;}
+
+/* ── HOME SCREEN ── */
+.home-screen{flex:1;display:flex;flex-direction:column;align-items:center;padding:2rem 1.2rem 1.5rem;overflow-y:auto;}
+.home-logo{font-size:52px;margin-bottom:10px;animation:pulse 2s ease-in-out infinite;}
+@keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.08);}}
+.home-title{font-family:'Barlow Condensed',sans-serif;font-size:32px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:var(--accent);margin-bottom:4px;}
+.home-sub{font-size:12px;color:var(--muted);margin-bottom:24px;}
+.home-modes{display:flex;flex-direction:column;gap:10px;width:100%;max-width:360px;margin-bottom:20px;}
+.mode-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;text-align:left;cursor:pointer;-webkit-appearance:none;color:var(--text);font-family:'Barlow',sans-serif;width:100%;transition:transform 0.1s;}
+.mode-card:active{transform:scale(0.98);}
+.mode-card.classic{border-left:4px solid var(--accent);}
+.mode-card.daily{border-left:4px solid var(--blue);}
+.mode-card.sudden{border-left:4px solid var(--red);}
+.mode-card.speed{border-left:4px solid var(--green);}
+.mode-card.reverse{border-left:4px solid var(--purple);}
+.mode-title{font-family:'Barlow Condensed',sans-serif;font-size:19px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:3px;}
+.mode-card.classic .mode-title{color:var(--accent);}
+.mode-card.daily .mode-title{color:var(--blue);}
+.mode-card.sudden .mode-title{color:var(--red);}
+.mode-card.speed .mode-title{color:var(--green);}
+.mode-card.reverse .mode-title{color:var(--purple);}
+.mode-desc{font-size:12px;color:var(--muted);line-height:1.5;}
+.daily-done{opacity:0.5;cursor:default;position:relative;}
+.daily-done::after{content:'✓ Done today';position:absolute;top:10px;right:12px;font-size:10px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:0.06em;}
+
+/* ── SETTINGS SCREEN (diff + team + decade) ── */
+.settings-screen{flex:1;flex-direction:column;padding:1.2rem 1rem 1rem;display:none;overflow-y:auto;}
+.settings-screen h2{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:var(--accent);text-align:center;margin-bottom:16px;}
+.settings-section{margin-bottom:16px;}
+.settings-label{font-size:10px;text-transform:uppercase;letter-spacing:0.09em;color:var(--muted);margin-bottom:8px;font-weight:700;}
+.diff-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.diff-btn{background:var(--surface);border:2px solid var(--border);border-radius:var(--radius-sm);padding:12px 10px;cursor:pointer;color:var(--text);font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;-webkit-appearance:none;transition:0.1s;}
+.diff-btn:active{transform:scale(0.97);}
+.diff-btn.easy.selected{border-color:var(--green);color:var(--green);background:var(--green-bg);}
+.diff-btn.hard.selected{border-color:var(--red);color:var(--red);background:var(--red-bg);}
+.decade-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.decade-btn{background:var(--surface);border:2px solid var(--border);border-radius:var(--radius-sm);padding:10px 6px;cursor:pointer;color:var(--muted);font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:0.03em;-webkit-appearance:none;text-align:center;}
+.decade-btn:active{transform:scale(0.97);}
+.decade-btn.selected{border-color:var(--accent);color:var(--accent);background:rgba(245,166,35,0.1);}
+.all-teams-btn{width:100%;padding:12px;border-radius:var(--radius-sm);border:2px solid var(--border);background:var(--surface);font-size:14px;font-weight:700;font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:0.06em;cursor:pointer;color:var(--text);-webkit-appearance:none;margin-bottom:8px;display:flex;align-items:center;justify-content:center;gap:8px;}
+.all-teams-btn.selected{background:rgba(245,166,35,0.1);border-color:var(--accent);color:var(--accent);}
+.team-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:12px;}
+.team-btn{background:var(--surface);border:2px solid var(--border);border-radius:var(--radius-sm);padding:9px 9px;cursor:pointer;color:var(--text);font-family:'Barlow',sans-serif;text-align:left;-webkit-appearance:none;display:flex;align-items:center;gap:8px;width:100%;}
+.team-btn:active{transform:scale(0.97);}
+.team-btn.selected{background:var(--surface2);border-color:var(--accent);}
+.team-swatch{width:24px;height:24px;border-radius:5px;flex-shrink:0;display:flex;overflow:hidden;}
+.team-swatch span{flex:1;}
+.team-btn-name{font-size:11px;font-weight:600;line-height:1.3;}
+.team-count{font-size:10px;color:var(--muted);}
+.settings-confirm-btn{width:100%;padding:15px;border-radius:var(--radius-sm);border:none;background:var(--accent);font-size:16px;font-weight:700;font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:0.06em;cursor:pointer;color:#0a0f1e;-webkit-appearance:none;margin-bottom:8px;}
+.settings-confirm-btn:disabled{opacity:0.3;cursor:default;}
+.settings-confirm-btn:not(:disabled):active{opacity:0.85;transform:scale(0.99);}
+.back-btn{width:100%;padding:11px;border-radius:var(--radius-sm);border:1px solid var(--border);background:transparent;font-size:13px;font-weight:600;font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:0.06em;cursor:pointer;color:var(--muted);-webkit-appearance:none;margin-bottom:16px;}
+.warn-box{background:var(--red-bg);border:1px solid var(--red);border-radius:var(--radius-sm);padding:10px 12px;font-size:12px;color:var(--red);margin-bottom:10px;}
+.info-box{background:rgba(245,166,35,0.08);border:1px solid rgba(245,166,35,0.3);border-radius:var(--radius-sm);padding:10px 12px;font-size:12px;color:var(--accent);margin-bottom:10px;}
+
+/* ── APP HEADER ── */
+.app-header{background:var(--surface);border-bottom:1px solid var(--border);padding:env(safe-area-inset-top,10px) 14px 10px;flex-shrink:0;display:none;flex-direction:row;align-items:center;justify-content:space-between;}
+.app-header-left h1{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:800;letter-spacing:0.04em;text-transform:uppercase;color:var(--accent);}
+.app-header-left p{font-size:10px;color:var(--muted);margin-top:1px;}
+.badge-row{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px;}
+.badge{display:inline-block;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;padding:2px 7px;border-radius:20px;}
+.badge.easy{background:var(--green-bg);color:var(--green);}
+.badge.hard{background:var(--red-bg);color:var(--red);}
+.badge.team{background:var(--blue-bg);color:var(--blue);}
+.badge.daily{background:var(--blue-bg);color:var(--blue);}
+.badge.sudden{background:var(--red-bg);color:var(--red);}
+.badge.speed{background:var(--green-bg);color:var(--green);}
+.badge.reverse{background:var(--purple-bg);color:var(--purple);}
+.badge.decade{background:rgba(245,166,35,0.12);color:var(--accent);}
+.header-score{font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:700;color:var(--accent);text-align:right;}
+.header-score-label{font-size:9px;text-transform:uppercase;letter-spacing:0.07em;color:var(--muted);text-align:right;}
+
+/* ── SCORE BAR ── */
+.score-bar{display:none;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0;}
+.score-cell{flex:1;text-align:center;padding:9px 6px;border-right:1px solid var(--border);}
+.score-cell:last-child{border-right:none;}
+.score-label{font-size:9px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin-bottom:2px;}
+.score-val{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:700;color:var(--text);}
+.score-val.accent{color:var(--accent);}
+.score-val.fire{color:var(--green);}
+
+/* ── SPEED TIMER BAR ── */
+.timer-bar-wrap{height:4px;background:var(--surface2);flex-shrink:0;display:none;}
+.timer-bar{height:100%;background:var(--green);transition:width 1s linear;width:100%;}
+
+/* ── MAIN ── */
+.main{flex:1;overflow-y:auto;padding:12px 12px env(safe-area-inset-bottom,12px);-webkit-overflow-scrolling:touch;display:none;}
+
+/* ── ROUND BADGE ── */
+.round-badge{display:inline-flex;align-items:center;gap:6px;background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:4px 11px;font-size:10px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;}
+
+/* ── CARD ── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:10px;}
+.colour-strip{height:6px;display:flex;}
+.colour-strip span{flex:1;}
+.player-visual{display:flex;align-items:center;justify-content:center;gap:16px;padding:18px 14px 10px;}
+.photo-wrap{width:90px;height:110px;border-radius:var(--radius-sm);overflow:hidden;background:var(--surface2);display:flex;align-items:center;justify-content:center;border:1px solid var(--border);flex-shrink:0;}
+.photo-wrap img{width:100%;height:100%;object-fit:cover;object-position:top center;}
+.photo-loading{font-size:10px;color:var(--muted);}
+.photo-fallback{display:flex;flex-direction:column;align-items:center;gap:5px;}
+.photo-fallback span{font-size:10px;color:var(--muted);}
+.clues{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:6px 12px 12px;}
+.clue{background:var(--surface2);border-radius:var(--radius-sm);padding:9px 10px;border:1px solid var(--border);}
+.clue.team-clue{border-left:4px solid;}
+.clue-label{font-size:9px;text-transform:uppercase;letter-spacing:0.07em;color:var(--muted);margin-bottom:3px;}
+.clue-val{font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:600;color:var(--text);}
+.clue-val.hidden{color:var(--surface2);background:var(--surface2);border-radius:4px;user-select:none;}
+
+/* ── HINT BUTTON ── */
+.hint-btn{width:100%;padding:10px;border-radius:var(--radius-sm);border:1px solid rgba(245,166,35,0.3);background:rgba(245,166,35,0.06);font-size:13px;font-weight:600;font-family:'Barlow',sans-serif;cursor:pointer;color:var(--accent);-webkit-appearance:none;margin-bottom:8px;}
+.hint-btn:disabled{opacity:0.3;cursor:default;}
+.hint-btn:not(:disabled):active{background:rgba(245,166,35,0.14);}
+
+/* ── OPTIONS ── */
+.options{display:grid;gap:7px;margin-bottom:10px;}
+.opt-btn{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 10px;font-size:13px;font-weight:500;cursor:pointer;color:var(--text);text-align:left;font-family:'Barlow',sans-serif;transition:background 0.1s;-webkit-appearance:none;line-height:1.3;width:100%;}
+.opt-btn:active:not(:disabled){background:var(--surface2);transform:scale(0.98);}
+.opt-btn.correct{background:var(--green-bg);border-color:var(--green);color:var(--green);font-weight:600;animation:correctPop 0.35s ease;}
+.opt-btn.wrong{background:var(--red-bg);border-color:var(--red);color:var(--red);animation:wrongShake 0.35s ease;}
+.opt-btn:disabled{cursor:default;}
+@keyframes correctPop{0%{transform:scale(1);}50%{transform:scale(1.03);}100%{transform:scale(1);}}
+@keyframes wrongShake{0%,100%{transform:translateX(0);}25%{transform:translateX(-5px);}75%{transform:translateX(5px);}}
+
+/* ── RESULT ── */
+.result-msg{text-align:center;font-size:15px;font-weight:600;min-height:22px;margin-bottom:8px;font-family:'Barlow Condensed',sans-serif;letter-spacing:0.02em;}
+.result-msg.correct{color:var(--green);}
+.result-msg.wrong{color:var(--red);}
+
+/* ── REVERSE MODE: name card ── */
+.reverse-name-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;text-align:center;margin-bottom:10px;}
+.reverse-name{font-family:'Barlow Condensed',sans-serif;font-size:32px;font-weight:800;color:var(--text);margin-bottom:6px;}
+.reverse-sub{font-size:12px;color:var(--muted);}
+.team-opt-btn{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:11px 10px;font-size:12px;font-weight:600;cursor:pointer;color:var(--text);font-family:'Barlow',sans-serif;-webkit-appearance:none;display:flex;align-items:center;gap:8px;width:100%;}
+.team-opt-btn:active:not(:disabled){background:var(--surface2);transform:scale(0.98);}
+.team-opt-btn.correct{background:var(--green-bg);border-color:var(--green);}
+.team-opt-btn.wrong{background:var(--red-bg);border-color:var(--red);}
+.team-opt-btn:disabled{cursor:default;}
+.team-opt-swatch{width:20px;height:20px;border-radius:4px;flex-shrink:0;display:flex;overflow:hidden;}
+.team-opt-swatch span{flex:1;}
+
+/* ── STATS PANEL ── */
+.stats-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px;margin-bottom:10px;animation:fadeSlide 0.3s ease;}
+@keyframes fadeSlide{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+.stats-panel-title{font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:var(--muted);margin-bottom:8px;}
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px;}
+.stat-item{background:var(--surface2);border-radius:var(--radius-sm);padding:7px 8px;text-align:center;}
+.stat-label{font-size:8px;text-transform:uppercase;letter-spacing:0.07em;color:var(--muted);margin-bottom:2px;}
+.stat-val{font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;color:var(--text);}
+.stat-val.highlight{color:var(--accent);}
+.stat-val.green{color:var(--green);}
+.stat-bio{font-size:11px;color:var(--muted);line-height:1.5;}
+.wiki-link{display:inline-block;font-size:11px;color:var(--blue);margin-top:6px;text-decoration:none;}
+
+/* ── NEXT BTN ── */
+.next-btn{width:100%;padding:14px;border-radius:var(--radius-sm);border:1px solid rgba(245,166,35,0.4);background:rgba(245,166,35,0.1);font-size:15px;font-weight:700;font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:0.06em;cursor:pointer;color:var(--accent);-webkit-appearance:none;margin-bottom:8px;}
+.next-btn:active{background:rgba(245,166,35,0.2);transform:scale(0.99);}
+
+/* ── GAME OVER ── */
+.gameover{text-align:center;padding:1.8rem 1.2rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:12px;}
+.gameover .trophy{font-size:52px;margin-bottom:10px;}
+.gameover h2{font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:800;text-transform:uppercase;letter-spacing:0.04em;color:var(--accent);margin-bottom:6px;}
+.gameover .final-score{font-size:52px;font-weight:700;font-family:'Barlow Condensed',sans-serif;color:var(--text);margin-bottom:2px;}
+.gameover>p{color:var(--muted);font-size:13px;margin-bottom:1.2rem;}
+.gameover-btns{display:flex;flex-direction:column;gap:9px;}
+.restart-btn{padding:14px;border-radius:var(--radius-sm);border:1px solid var(--accent);background:var(--accent);font-size:15px;font-weight:700;font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:0.06em;cursor:pointer;color:#0a0f1e;-webkit-appearance:none;width:100%;}
+.restart-btn:active{opacity:0.85;transform:scale(0.98);}
+.share-btn{padding:14px;border-radius:var(--radius-sm);border:1px solid var(--blue);background:var(--blue-bg);font-size:15px;font-weight:700;font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:0.06em;cursor:pointer;color:var(--blue);-webkit-appearance:none;width:100%;}
+.share-btn:active{opacity:0.85;transform:scale(0.98);}
+.home-btn{padding:12px;border-radius:var(--radius-sm);border:1px solid var(--border);background:transparent;font-size:13px;font-weight:600;font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:0.06em;cursor:pointer;color:var(--muted);-webkit-appearance:none;width:100%;}
+.round-history{margin-bottom:20px;}
+.history-title{font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin-bottom:7px;}
+.history-row{display:flex;align-items:center;gap:9px;padding:8px 9px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:5px;font-size:11px;}
+.history-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.history-dot.correct{background:var(--green);}
+.history-dot.wrong{background:var(--red);}
+.history-name{flex:1;font-weight:600;}
+.history-team{color:var(--muted);font-size:10px;}
+.history-pts{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;color:var(--accent);}
+
+/* ── SUDDEN DEATH LIFE ── */
+.lives-row{display:flex;gap:6px;justify-content:center;margin-bottom:8px;}
+.life{font-size:20px;transition:filter 0.3s;}
+.life.lost{filter:grayscale(1);opacity:0.3;}
+
+/* ── SPEED MODE ── */
+.speed-counter{text-align:center;margin-bottom:10px;}
+.speed-num{font-family:'Barlow Condensed',sans-serif;font-size:48px;font-weight:800;color:var(--green);}
+.speed-sub{font-size:11px;color:var(--muted);}
+.speed-timer-display{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:700;color:var(--accent);text-align:center;margin-bottom:8px;}
+.speed-timer-display.urgent{color:var(--red);animation:urgentPulse 0.5s ease-in-out infinite;}
+@keyframes urgentPulse{0%,100%{opacity:1;}50%{opacity:0.5;}}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(60px);background:var(--green);color:#0a0f1e;font-weight:700;font-size:13px;padding:9px 18px;border-radius:20px;transition:transform 0.3s ease;z-index:9999;white-space:nowrap;pointer-events:none;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+
+/* ── CONFETTI ── */
+.confetti-canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9998;}
+
+/* ── LOADING ── */
+.loading-screen{text-align:center;padding:3rem 2rem;color:var(--muted);font-size:13px;}
+.spinner{width:28px;height:28px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 14px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* ── DAILY STREAK BANNER ── */
+.daily-banner{background:var(--blue-bg);border:1px solid rgba(74,158,255,0.25);border-radius:var(--radius-sm);padding:10px 14px;display:flex;align-items:center;gap:10px;margin-bottom:14px;width:100%;max-width:360px;}
+.daily-banner-icon{font-size:22px;}
+.daily-banner-text{font-size:12px;color:var(--blue);font-weight:600;}
+.daily-banner-sub{font-size:10px;color:var(--muted);}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<div class="home-screen" id="home-screen">
+  <div class="home-logo">🏉</div>
+  <div class="home-title">AFL Player Quiz</div>
+  <div class="home-sub">Spot the colours · Name the player</div>
+  <div id="daily-banner-area"></div>
+  <div class="home-modes" id="home-modes">
+    <button class="mode-card classic" onclick="startClassicSetup()">
+      <div class="mode-title">🏆 Classic Quiz</div>
+      <div class="mode-desc">10 rounds · photo & clue rounds · choose your team & difficulty · earn points</div>
+    </button>
+    <button class="mode-card daily" id="daily-mode-btn" onclick="startDailyChallenge()">
+      <div class="mode-title">📅 Daily Challenge</div>
+      <div class="mode-desc">Same 5 players for everyone today · one shot · share your result</div>
+    </button>
+    <button class="mode-card sudden" onclick="startSuddenDeath()">
+      <div class="mode-title">💀 Sudden Death</div>
+      <div class="mode-desc">3 lives · one wrong answer costs a life · how far can you go?</div>
+    </button>
+    <button class="mode-card speed" onclick="startSpeedSetup()">
+      <div class="mode-title">⚡ Speed Round</div>
+      <div class="mode-desc">60 seconds · one team · name as many players as you can</div>
+    </button>
+    <button class="mode-card reverse" onclick="startReverse()">
+      <div class="mode-title">🔄 Reverse Mode</div>
+      <div class="mode-desc">Player name shown · pick the correct team · harder than it sounds!</div>
+    </button>
+  </div>
+</div>
+
+<!-- SETTINGS (classic setup) -->
+<div class="settings-screen" id="settings-screen">
+  <h2>⚙ Game Settings</h2>
+  <div class="settings-section">
+    <div class="settings-label">Difficulty</div>
+    <div class="diff-row">
+      <button class="diff-btn easy selected" id="diff-easy" onclick="setDiff('easy')">🟢 Easy</button>
+      <button class="diff-btn hard" id="diff-hard" onclick="setDiff('hard')">🔴 Hard</button>
+    </div>
+  </div>
+  <div class="settings-section">
+    <div class="settings-label">Era / Decade</div>
+    <div class="decade-row" id="decade-row"></div>
+  </div>
+  <div class="settings-section">
+    <div class="settings-label">Team Focus</div>
+    <button class="all-teams-btn selected" id="all-teams-btn" onclick="selectTeam('ALL')">🌏 Entire League</button>
+    <div class="team-grid" id="team-grid"></div>
+  </div>
+  <div id="settings-warning"></div>
+  <button class="settings-confirm-btn" id="settings-confirm-btn" onclick="launchClassic()">LET'S PLAY →</button>
+  <button class="back-btn" onclick="showHome()">← Back</button>
+</div>
+
+<!-- SPEED TEAM PICKER -->
+<div class="settings-screen" id="speed-screen">
+  <h2>⚡ Speed Round</h2>
+  <div class="settings-section">
+    <div class="settings-label">Pick a Team</div>
+    <div class="team-grid" id="speed-team-grid"></div>
+  </div>
+  <div id="speed-warning"></div>
+  <button class="settings-confirm-btn" id="speed-confirm-btn" onclick="launchSpeed()" disabled>SELECT A TEAM FIRST</button>
+  <button class="back-btn" onclick="showHome()">← Back</button>
+</div>
+
+<!-- APP HEADER -->
+<div class="app-header" id="app-header">
+  <div class="app-header-left">
+    <h1>🏉 AFL Player Quiz</h1>
+    <div class="badge-row" id="badge-row"></div>
+  </div>
+  <div>
+    <div class="header-score-label">Score</div>
+    <div class="header-score" id="header-score">0</div>
+  </div>
+</div>
+
+<!-- SCORE BAR -->
+<div class="score-bar" id="score-bar">
+  <div class="score-cell"><div class="score-label">Score</div><div class="score-val accent" id="score">0</div></div>
+  <div class="score-cell"><div class="score-label">Streak</div><div class="score-val" id="streak">0</div></div>
+  <div class="score-cell"><div class="score-label">Round</div><div class="score-val" id="round-num">1/10</div></div>
+</div>
+
+<!-- TIMER BAR (speed mode) -->
+<div class="timer-bar-wrap" id="timer-bar-wrap"><div class="timer-bar" id="timer-bar"></div></div>
+
+<!-- MAIN -->
+<div class="main" id="main"><div class="loading-screen"><div class="spinner"></div>Loading…</div></div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- CONFETTI CANVAS -->
+<canvas class="confetti-canvas" id="confetti-canvas"></canvas>
+
+<script>
+// ═══════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════
+const TEAMS = {
+  "Adelaide Crows":      {c1:"#002B5C",c2:"#E21937",c3:"#FFB81C"},
+  "Brisbane Lions":      {c1:"#7B0046",c2:"#FBBA00",c3:"#003087"},
+  "Carlton Blues":       {c1:"#0E1E5B",c2:"#FFFFFF",c3:"#0E1E5B"},
+  "Collingwood Magpies": {c1:"#000000",c2:"#CCCCCC",c3:"#888888"},
+  "Essendon Bombers":    {c1:"#CC0000",c2:"#333333",c3:"#CC0000"},
+  "Fremantle Dockers":   {c1:"#2C1654",c2:"#DDDDDD",c3:"#E5261D"},
+  "Geelong Cats":        {c1:"#001F5B",c2:"#DDDDDD",c3:"#001F5B"},
+  "Gold Coast Suns":     {c1:"#E8222A",c2:"#FBBA00",c3:"#002B5C"},
+  "GWS Giants":          {c1:"#F47B20",c2:"#808285",c3:"#FFFFFF"},
+  "Hawthorn Hawks":      {c1:"#4D2004",c2:"#FFC60A",c3:"#4D2004"},
+  "Melbourne Demons":    {c1:"#CC2031",c2:"#003087",c3:"#CC2031"},
+  "North Melbourne":     {c1:"#003087",c2:"#FFFFFF",c3:"#003087"},
+  "Port Adelaide Power": {c1:"#008AAB",c2:"#333333",c3:"#FFFFFF"},
+  "Richmond Tigers":     {c1:"#FFD200",c2:"#333333",c3:"#FFD200"},
+  "St Kilda Saints":     {c1:"#ED0F05",c2:"#333333",c3:"#FFFFFF"},
+  "Sydney Swans":        {c1:"#E2001A",c2:"#FFFFFF",c3:"#E2001A"},
+  "West Coast Eagles":   {c1:"#003087",c2:"#F2A900",c3:"#003087"},
+  "Western Bulldogs":    {c1:"#0039A6",c2:"#CC2031",c3:"#FFFFFF"},
+};
+
+const PLAYERS = [
+  {name:"Patrick Dangerfield",wiki:"Patrick_Dangerfield",team:"Geelong Cats",pos:"Midfielder",games:358,state:"VIC",draftyear:2007,decade:"2000s",bio:"Brownlow medallist & All-Australian captain, recruited from Adelaide."},
+  {name:"Joel Selwood",wiki:"Joel_Selwood",team:"Geelong Cats",pos:"Midfielder",games:355,state:"VIC",draftyear:2006,decade:"2000s",bio:"Four-time premiership player and former Cats captain, now retired."},
+  {name:"Gary Ablett Jr",wiki:"Gary_Ablett_Jr.",team:"Geelong Cats",pos:"Midfielder",games:375,state:"VIC",draftyear:2001,decade:"2000s",bio:"Two-time Brownlow medallist, widely regarded the greatest of his era."},
+  {name:"Tom Hawkins",wiki:"Tom_Hawkins_(footballer)",team:"Geelong Cats",pos:"Forward",games:330,state:"VIC",draftyear:2007,decade:"2000s",bio:"Geelong's long-serving full-forward, three-time premiership player."},
+  {name:"Jeremy Cameron",wiki:"Jeremy_Cameron_(footballer)",team:"Geelong Cats",pos:"Forward",games:220,state:"NSW",draftyear:2011,decade:"2010s",bio:"Coleman Medal winner recruited from GWS, key to Geelong's 2022 flag."},
+  {name:"Mark Blicavs",wiki:"Mark_Blicavs",team:"Geelong Cats",pos:"Ruck",games:210,state:"VIC",draftyear:2012,decade:"2010s",bio:"Elite endurance athlete who converted from steeplechase running to AFL."},
+  {name:"Dustin Martin",wiki:"Dustin_Martin",team:"Richmond Tigers",pos:"Midfielder",games:301,state:"VIC",draftyear:2009,decade:"2000s",bio:"Three-time Norm Smith medallist and defining player of Richmond's dynasty."},
+  {name:"Trent Cotchin",wiki:"Trent_Cotchin",team:"Richmond Tigers",pos:"Midfielder",games:280,state:"VIC",draftyear:2007,decade:"2000s",bio:"Long-serving Tigers captain who led Richmond to three premierships."},
+  {name:"Alex Rance",wiki:"Alex_Rance",team:"Richmond Tigers",pos:"Defender",games:165,state:"QLD",draftyear:2007,decade:"2000s",bio:"Elite key defender who shocked football by retiring at his peak in 2019."},
+  {name:"Jack Riewoldt",wiki:"Jack_Riewoldt",team:"Richmond Tigers",pos:"Forward",games:330,state:"TAS",draftyear:2006,decade:"2000s",bio:"Richmond's all-time leading goalkicker and three-time premiership player."},
+  {name:"Dion Prestia",wiki:"Dion_Prestia",team:"Richmond Tigers",pos:"Midfielder",games:215,state:"WA",draftyear:2010,decade:"2010s",bio:"Recruited from Gold Coast, key inside midfielder in Richmond's dynasty."},
+  {name:"Scott Pendlebury",wiki:"Scott_Pendlebury",team:"Collingwood Magpies",pos:"Midfielder",games:399,state:"NSW",draftyear:2005,decade:"2000s",bio:"One of the most decorated Collingwood players of the modern era."},
+  {name:"Nick Daicos",wiki:"Nick_Daicos",team:"Collingwood Magpies",pos:"Midfielder",games:75,state:"VIC",draftyear:2021,decade:"2020s",bio:"Son of Peter Daicos, burst onto scene to win the 2022 Rising Star."},
+  {name:"Jordan De Goey",wiki:"Jordan_De_Goey",team:"Collingwood Magpies",pos:"Forward",games:175,state:"VIC",draftyear:2014,decade:"2010s",bio:"Explosive forward-midfielder and key figure in Collingwood's 2023 flag."},
+  {name:"Darcy Moore",wiki:"Darcy_Moore",team:"Collingwood Magpies",pos:"Defender",games:145,state:"VIC",draftyear:2015,decade:"2010s",bio:"Son of Peter Moore, elite key defender best afield in the 2023 GF."},
+  {name:"Steele Sidebottom",wiki:"Steele_Sidebottom",team:"Collingwood Magpies",pos:"Midfielder",games:275,state:"VIC",draftyear:2008,decade:"2000s",bio:"Durable midfielder and six-time Collingwood best-and-fairest winner."},
+  {name:"Marcus Bontempelli",wiki:"Marcus_Bontempelli",team:"Western Bulldogs",pos:"Midfielder",games:230,state:"VIC",draftyear:2013,decade:"2010s",bio:"Bulldogs captain and 2021 Brownlow medallist, one of the game's elite."},
+  {name:"Lachie Hunter",wiki:"Lachie_Hunter",team:"Western Bulldogs",pos:"Midfielder",games:190,state:"VIC",draftyear:2012,decade:"2010s",bio:"Bulldogs vice-captain and consistent performer since their 2016 flag."},
+  {name:"Aaron Naughton",wiki:"Aaron_Naughton",team:"Western Bulldogs",pos:"Forward",games:120,state:"WA",draftyear:2017,decade:"2010s",bio:"Contested marking forward who won the 2021 mark of the year."},
+  {name:"Lachie Neale",wiki:"Lachie_Neale",team:"Brisbane Lions",pos:"Midfielder",games:240,state:"WA",draftyear:2010,decade:"2010s",bio:"2020 Brownlow medallist, recruited from Fremantle and a Lions powerhouse."},
+  {name:"Charlie Cameron",wiki:"Charlie_Cameron_(footballer)",team:"Brisbane Lions",pos:"Forward",games:195,state:"QLD",draftyear:2013,decade:"2010s",bio:"Electric small forward and acrobatic goalkicker for the Lions."},
+  {name:"Dayne Zorko",wiki:"Dayne_Zorko",team:"Brisbane Lions",pos:"Midfielder",games:270,state:"QLD",draftyear:2010,decade:"2010s",bio:"Zippy midfielder and long-serving Lions captain, elite ball user."},
+  {name:"Harris Andrews",wiki:"Harris_Andrews",team:"Brisbane Lions",pos:"Defender",games:155,state:"QLD",draftyear:2014,decade:"2010s",bio:"Queensland's best key defender and multiple All-Australian selection."},
+  {name:"Joe Daniher",wiki:"Joe_Daniher",team:"Brisbane Lions",pos:"Forward",games:150,state:"VIC",draftyear:2013,decade:"2010s",bio:"Tall forward who overcame injury heartbreak to thrive after leaving Essendon."},
+  {name:"Max Gawn",wiki:"Max_Gawn",team:"Melbourne Demons",pos:"Ruck",games:230,state:"VIC",draftyear:2009,decade:"2000s",bio:"Melbourne captain and the game's premier ruckman through the 2010s-2020s."},
+  {name:"Clayton Oliver",wiki:"Clayton_Oliver",team:"Melbourne Demons",pos:"Midfielder",games:170,state:"VIC",draftyear:2015,decade:"2010s",bio:"Powerful contested ball beast, key to Melbourne's 2021 premiership."},
+  {name:"Christian Petracca",wiki:"Christian_Petracca",team:"Melbourne Demons",pos:"Midfielder",games:165,state:"VIC",draftyear:2015,decade:"2010s",bio:"Electrifying midfielder who was runner-up in the 2021 Brownlow Medal."},
+  {name:"Jake Lever",wiki:"Jake_Lever",team:"Melbourne Demons",pos:"Defender",games:155,state:"SA",draftyear:2013,decade:"2010s",bio:"Recruited from Adelaide, became one of the best intercept defenders."},
+  {name:"Angus Brayshaw",wiki:"Angus_Brayshaw",team:"Melbourne Demons",pos:"Midfielder",games:160,state:"VIC",draftyear:2014,decade:"2010s",bio:"Reliable two-way midfielder for Melbourne, son of Mark Brayshaw."},
+  {name:"Lance Franklin",wiki:"Lance_Franklin",team:"Sydney Swans",pos:"Forward",games:374,state:"WA",draftyear:2004,decade:"2000s",bio:"One of AFL's greatest-ever forwards, first to kick 1000 goals in 20 years."},
+  {name:"Errol Gulden",wiki:"Errol_Gulden",team:"Sydney Swans",pos:"Midfielder",games:80,state:"NSW",draftyear:2020,decade:"2020s",bio:"Won the 2021 Rising Star award and is Sydney's next superstar."},
+  {name:"Josh Kennedy",wiki:"Josh_Kennedy_(Sydney_Swans_footballer)",team:"Sydney Swans",pos:"Midfielder",games:295,state:"VIC",draftyear:2009,decade:"2000s",bio:"Veteran Sydney co-captain and excellent contested ball player."},
+  {name:"Isaac Heeney",wiki:"Isaac_Heeney",team:"Sydney Swans",pos:"Forward",games:170,state:"NSW",draftyear:2014,decade:"2010s",bio:"Exciting forward-midfielder who has become a consistent All-Australian."},
+  {name:"Dane Rampe",wiki:"Dane_Rampe",team:"Sydney Swans",pos:"Defender",games:215,state:"NSW",draftyear:2011,decade:"2010s",bio:"Swans co-captain and one of the game's best small defenders."},
+  {name:"Toby Greene",wiki:"Toby_Greene",team:"GWS Giants",pos:"Forward",games:190,state:"NSW",draftyear:2011,decade:"2010s",bio:"Mercurial small forward and GWS captain, brilliant but controversial."},
+  {name:"Lachie Whitfield",wiki:"Lachie_Whitfield",team:"GWS Giants",pos:"Midfielder",games:180,state:"VIC",draftyear:2012,decade:"2010s",bio:"No.1 draft pick who became an exquisite half-back flanker for the Giants."},
+  {name:"Josh Kelly",wiki:"Josh_Kelly_(footballer)",team:"GWS Giants",pos:"Midfielder",games:175,state:"NSW",draftyear:2014,decade:"2010s",bio:"Classy ball user and important midfielder through the Giants' rise."},
+  {name:"Stephen Coniglio",wiki:"Stephen_Coniglio",team:"GWS Giants",pos:"Midfielder",games:185,state:"WA",draftyear:2011,decade:"2010s",bio:"Long-serving Giants captain and consistent inside midfielder."},
+  {name:"Taylor Walker",wiki:"Taylor_Walker",team:"Adelaide Crows",pos:"Forward",games:265,state:"SA",draftyear:2007,decade:"2000s",bio:"Crows captain and leading goalkicker, key to Adelaide's 2017 flag."},
+  {name:"Rory Sloane",wiki:"Rory_Sloane",team:"Adelaide Crows",pos:"Midfielder",games:270,state:"VIC",draftyear:2008,decade:"2000s",bio:"Tough inside midfielder and former Crows co-captain, four-time B&F."},
+  {name:"Matt Crouch",wiki:"Matt_Crouch",team:"Adelaide Crows",pos:"Midfielder",games:165,state:"SA",draftyear:2013,decade:"2010s",bio:"Silky ball user who became a key Crows midfielder."},
+  {name:"Ben Keays",wiki:"Ben_Keays",team:"Adelaide Crows",pos:"Midfielder",games:100,state:"QLD",draftyear:2016,decade:"2010s",bio:"Recruited from Brisbane, developed into one of Adelaide's best mids."},
+  {name:"Robbie Gray",wiki:"Robbie_Gray_(footballer)",team:"Port Adelaide Power",pos:"Forward",games:260,state:"SA",draftyear:2006,decade:"2000s",bio:"One of the most exciting players of his generation, a Port Adelaide great."},
+  {name:"Travis Boak",wiki:"Travis_Boak",team:"Port Adelaide Power",pos:"Midfielder",games:310,state:"SA",draftyear:2007,decade:"2000s",bio:"Port Adelaide captain and stalwart, three-time club best-and-fairest."},
+  {name:"Ollie Wines",wiki:"Ollie_Wines",team:"Port Adelaide Power",pos:"Midfielder",games:185,state:"SA",draftyear:2012,decade:"2010s",bio:"Won the 2021 Brownlow Medal in dominant fashion, elite contested mid."},
+  {name:"Charlie Dixon",wiki:"Charlie_Dixon_(footballer)",team:"Port Adelaide Power",pos:"Forward",games:175,state:"QLD",draftyear:2012,decade:"2010s",bio:"Towering key forward recruited from Gold Coast, Port's main target."},
+  {name:"Zak Butters",wiki:"Zak_Butters",team:"Port Adelaide Power",pos:"Midfielder",games:90,state:"VIC",draftyear:2019,decade:"2010s",bio:"Exciting young midfielder tipped to be one of the game's next big stars."},
+  {name:"Dyson Heppell",wiki:"Dyson_Heppell",team:"Essendon Bombers",pos:"Midfielder",games:200,state:"VIC",draftyear:2010,decade:"2010s",bio:"Former Bombers captain who led the club through their turbulent period."},
+  {name:"Zach Merrett",wiki:"Zach_Merrett",team:"Essendon Bombers",pos:"Midfielder",games:198,state:"VIC",draftyear:2014,decade:"2010s",bio:"Consistent ball-winner and multiple Essendon best-and-fairest winner."},
+  {name:"Andrew McGrath",wiki:"Andrew_McGrath",team:"Essendon Bombers",pos:"Midfielder",games:115,state:"VIC",draftyear:2016,decade:"2010s",bio:"No.1 pick in 2016 who developed into Essendon's captain and premier mid."},
+  {name:"David Zaharakis",wiki:"David_Zaharakis",team:"Essendon Bombers",pos:"Midfielder",games:215,state:"VIC",draftyear:2008,decade:"2000s",bio:"Graceful midfielder and five-time Essendon best-and-fairest, now retired."},
+  {name:"Cyril Rioli",wiki:"Cyril_Rioli",team:"Hawthorn Hawks",pos:"Forward",games:189,state:"NT",draftyear:2007,decade:"2000s",bio:"Brilliant small forward who shocked football retiring young, four-time premier."},
+  {name:"Sam Mitchell",wiki:"Sam_Mitchell_(footballer)",team:"Hawthorn Hawks",pos:"Midfielder",games:340,state:"WA",draftyear:2001,decade:"2000s",bio:"Three-time Hawthorn premiership player and Brownlow medallist, now Hawks coach."},
+  {name:"Jarryd Roughead",wiki:"Jarryd_Roughead",team:"Hawthorn Hawks",pos:"Forward",games:270,state:"VIC",draftyear:2004,decade:"2000s",bio:"Hawthorn great who overcame melanoma, four-time premiership player."},
+  {name:"Luke Breust",wiki:"Luke_Breust",team:"Hawthorn Hawks",pos:"Forward",games:245,state:"SA",draftyear:2010,decade:"2010s",bio:"Reliable small forward and four-time premiership Hawk."},
+  {name:"James Sicily",wiki:"James_Sicily",team:"Hawthorn Hawks",pos:"Defender",games:145,state:"VIC",draftyear:2014,decade:"2010s",bio:"Flamboyant key defender and Hawthorn captain, known for intercept marking."},
+  {name:"Sam Walsh",wiki:"Sam_Walsh_(footballer)",team:"Carlton Blues",pos:"Midfielder",games:120,state:"VIC",draftyear:2018,decade:"2010s",bio:"No.1 pick in 2018 and Carlton's best player, elite ball user and leader."},
+  {name:"Patrick Cripps",wiki:"Patrick_Cripps",team:"Carlton Blues",pos:"Midfielder",games:215,state:"WA",draftyear:2013,decade:"2010s",bio:"Carlton captain and 2022 Brownlow medallist, powerful contested ball player."},
+  {name:"Charlie Curnow",wiki:"Charlie_Curnow",team:"Carlton Blues",pos:"Forward",games:130,state:"VIC",draftyear:2015,decade:"2010s",bio:"Electrifying key forward who battled injury before winning the 2023 Coleman."},
+  {name:"Harry McKay",wiki:"Harry_McKay_(footballer)",team:"Carlton Blues",pos:"Forward",games:100,state:"VIC",draftyear:2016,decade:"2010s",bio:"Coleman Medal winner who forms a feared partnership with Curnow."},
+  {name:"Nick Riewoldt",wiki:"Nick_Riewoldt",team:"St Kilda Saints",pos:"Forward",games:336,state:"TAS",draftyear:2001,decade:"2000s",bio:"St Kilda all-time leading goalkicker and captain, one of the game's greats."},
+  {name:"Jack Steele",wiki:"Jack_Steele_(footballer)",team:"St Kilda Saints",pos:"Midfielder",games:145,state:"VIC",draftyear:2015,decade:"2010s",bio:"Recruited from GWS, developed into one of the best tacklers in the game."},
+  {name:"Max King",wiki:"Max_King",team:"St Kilda Saints",pos:"Forward",games:85,state:"VIC",draftyear:2018,decade:"2010s",bio:"Highly touted key forward developing into a genuine goalkicking weapon."},
+  {name:"Nat Fyfe",wiki:"Nat_Fyfe",team:"Fremantle Dockers",pos:"Midfielder",games:195,state:"SA",draftyear:2009,decade:"2000s",bio:"Two-time Brownlow medallist and Fremantle captain, elite physical specimen."},
+  {name:"David Mundy",wiki:"David_Mundy",team:"Fremantle Dockers",pos:"Midfielder",games:378,state:"WA",draftyear:2004,decade:"2000s",bio:"Fremantle iron man who played 378 games across 19 seasons, now retired."},
+  {name:"Andrew Brayshaw",wiki:"Andrew_Brayshaw",team:"Fremantle Dockers",pos:"Midfielder",games:135,state:"VIC",draftyear:2016,decade:"2010s",bio:"Younger brother of Angus, Fremantle's captain and best player."},
+  {name:"Caleb Serong",wiki:"Caleb_Serong",team:"Fremantle Dockers",pos:"Midfielder",games:90,state:"VIC",draftyear:2019,decade:"2010s",bio:"Won the 2020 Rising Star and developed into a Brownlow Medal contender."},
+  {name:"Michael Walters",wiki:"Michael_Walters",team:"Fremantle Dockers",pos:"Forward",games:215,state:"WA",draftyear:2010,decade:"2010s",bio:"Dangerous small forward and multiple Fremantle best-and-fairest winner."},
+  {name:"Andrew Gaff",wiki:"Andrew_Gaff",team:"West Coast Eagles",pos:"Midfielder",games:250,state:"WA",draftyear:2010,decade:"2010s",bio:"West Coast's best distributor by foot, key to their 2018 flag."},
+  {name:"Jeremy McGovern",wiki:"Jeremy_McGovern",team:"West Coast Eagles",pos:"Defender",games:185,state:"WA",draftyear:2012,decade:"2010s",bio:"West Coast's premier key defender and 2018 premiership player."},
+  {name:"Nic Naitanui",wiki:"Nic_Naitanui",team:"West Coast Eagles",pos:"Ruck",games:185,state:"WA",draftyear:2008,decade:"2000s",bio:"Spectacular athlete and elite ruckman, one of the most athletic ever."},
+  {name:"Dom Sheed",wiki:"Dom_Sheed",team:"West Coast Eagles",pos:"Midfielder",games:150,state:"WA",draftyear:2014,decade:"2010s",bio:"Kicked the premiership-winning goal in the 2018 grand final."},
+  {name:"Brent Harvey",wiki:"Brent_Harvey",team:"North Melbourne",pos:"Forward",games:432,state:"VIC",draftyear:1995,decade:"1990s",bio:"The all-time AFL games record holder with 432 games, North Melbourne legend."},
+  {name:"Shaun Higgins",wiki:"Shaun_Higgins",team:"North Melbourne",pos:"Midfielder",games:270,state:"VIC",draftyear:2006,decade:"2000s",bio:"Silky ball user and North co-captain, also played for Geelong."},
+  {name:"Jack Ziebell",wiki:"Jack_Ziebell",team:"North Melbourne",pos:"Midfielder",games:250,state:"VIC",draftyear:2008,decade:"2000s",bio:"Long-serving North Melbourne captain known for toughness and leadership."},
+  {name:"Touk Miller",wiki:"Touk_Miller",team:"Gold Coast Suns",pos:"Midfielder",games:145,state:"NSW",draftyear:2016,decade:"2010s",bio:"Gold Coast captain and tireless ball-winner, multiple Suns B&F winner."},
+  {name:"Matt Rowell",wiki:"Matt_Rowell",team:"Gold Coast Suns",pos:"Midfielder",games:75,state:"QLD",draftyear:2019,decade:"2010s",bio:"No.1 pick in 2019, won the Rising Star before injuries hurt his early career."},
+  {name:"Noah Anderson",wiki:"Noah_Anderson_(footballer)",team:"Gold Coast Suns",pos:"Midfielder",games:75,state:"VIC",draftyear:2019,decade:"2010s",bio:"Picked alongside Matt Rowell at pick 2, an elite ball-user developing rapidly."},
+  {name:"Ben King",wiki:"Ben_King_(footballer)",team:"Gold Coast Suns",pos:"Forward",games:80,state:"VIC",draftyear:2018,decade:"2010s",bio:"Twin brother of Max King, key forward showing strong goalkicking ability."},
+];
+
+// ═══════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════
+const photoCache = {};
+let gameMode='classic', difficulty='easy', selectedTeam='ALL', selectedDecade='ALL';
+let score=0, streak=0, roundNum=0, answered=false, queue=[], roundHistory=[];
+let lives=3, speedCorrect=0, speedTimer=null, speedSeconds=60;
+let hintUsed=false, hintPenalty=5;
+let speedSelectedTeam=null;
+
+const TOTAL_CLASSIC = 10;
+const TOTAL_DAILY = 5;
+const SPEED_DURATION = 60;
+
+// ═══════════════════════════════════════════════
+// SCREEN MANAGEMENT
+// ═══════════════════════════════════════════════
+function showHome() {
+  hideAllScreens();
+  document.getElementById('home-screen').style.display = 'flex';
+  checkDailyDone();
+}
+function hideAllScreens() {
+  ['home-screen','settings-screen','speed-screen','app-header','score-bar','main','timer-bar-wrap']
+    .forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = 'none';
+    });
+}
+function showGame() {
+  hideAllScreens();
+  document.getElementById('app-header').style.display = 'flex';
+  document.getElementById('score-bar').style.display = 'flex';
+  document.getElementById('main').style.display = 'block';
+}
+
+// ═══════════════════════════════════════════════
+// DAILY CHALLENGE
+// ═══════════════════════════════════════════════
+function getDailyKey() {
+  const d = new Date();
+  return `daily_${d.getFullYear()}_${d.getMonth()}_${d.getDate()}`;
+}
+function checkDailyDone() {
+  const done = localStorage.getItem(getDailyKey());
+  const btn = document.getElementById('daily-mode-btn');
+  const banner = document.getElementById('daily-banner-area');
+  if (done) {
+    btn.classList.add('daily-done');
+    const data = JSON.parse(done);
+    banner.innerHTML = `<div class="daily-banner">
+      <div class="daily-banner-icon">📅</div>
+      <div><div class="daily-banner-text">Today's Challenge: ${data.score}/${data.max} (${data.pct}%)</div>
+      <div class="daily-banner-sub">${data.dots} · Come back tomorrow!</div></div>
+    </div>`;
+  } else {
+    btn.classList.remove('daily-done');
+    banner.innerHTML = '';
+  }
+}
+function getDailyPlayers() {
+  const d = new Date();
+  const seed = d.getFullYear() * 10000 + (d.getMonth()+1) * 100 + d.getDate();
+  const arr = [...PLAYERS];
+  // Seeded shuffle
+  let s = seed;
+  for (let i = arr.length-1; i > 0; i--) {
+    s = (s * 1664525 + 1013904223) & 0xffffffff;
+    const j = Math.abs(s) % (i+1);
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr.slice(0, TOTAL_DAILY);
+}
+function startDailyChallenge() {
+  if (localStorage.getItem(getDailyKey())) { showToast("✓ Already done today!"); return; }
+  gameMode = 'daily';
+  difficulty = 'easy';
+  selectedTeam = 'ALL';
+  selectedDecade = 'ALL';
+  score=0; streak=0; roundNum=0; roundHistory=[];
+  queue = getDailyPlayers();
+  setBadges();
+  updateScoreBar();
+  showGame();
+  startRound();
+}
+
+// ═══════════════════════════════════════════════
+// CLASSIC SETUP
+// ═══════════════════════════════════════════════
+function startClassicSetup() {
+  hideAllScreens();
+  buildSettingsScreen();
+  document.getElementById('settings-screen').style.display = 'flex';
+}
+function buildSettingsScreen() {
+  // Decades
+  const decades = ['ALL','1990s','2000s','2010s','2020s'];
+  document.getElementById('decade-row').innerHTML = decades.map(d =>
+    `<button class="decade-btn ${d===selectedDecade?'selected':''}" onclick="setDecade('${d}')">${d==='ALL'?'All Eras':d}</button>`
+  ).join('');
+  // Teams
+  buildTeamGrid('team-grid', 'selectTeam');
+  selectTeam(selectedTeam);
+}
+function setDiff(d) {
+  difficulty = d;
+  document.getElementById('diff-easy').classList.toggle('selected', d==='easy');
+  document.getElementById('diff-hard').classList.toggle('selected', d==='hard');
+  validateSettings();
+}
+function setDecade(d) {
+  selectedDecade = d;
+  document.querySelectorAll('.decade-btn').forEach(b => b.classList.remove('selected'));
+  event.target.classList.add('selected');
+  validateSettings();
+}
+function selectTeam(team) {
+  selectedTeam = team;
+  document.getElementById('all-teams-btn').classList.toggle('selected', team==='ALL');
+  document.querySelectorAll('#team-grid .team-btn').forEach(b => b.classList.remove('selected'));
+  if (team !== 'ALL') {
+    const btn = document.getElementById('tbtn-'+team.replace(/ /g,'_'));
+    if (btn) btn.classList.add('selected');
+  }
+  validateSettings();
+}
+function validateSettings() {
+  const pool = getFilteredPool();
+  const minNeeded = difficulty === 'hard' ? 6 : 4;
+  const warn = document.getElementById('settings-warning');
+  const btn = document.getElementById('settings-confirm-btn');
+  if (pool.length < minNeeded) {
+    warn.innerHTML = `<div class="warn-box">⚠️ Only ${pool.length} players match these filters (need ${minNeeded}). Try broadening your selection.</div>`;
+    btn.disabled = true;
+  } else if (pool.length < TOTAL_CLASSIC) {
+    warn.innerHTML = `<div class="info-box">ℹ️ ${pool.length} players match — game will use all of them.</div>`;
+    btn.disabled = false;
+  } else {
+    warn.innerHTML = '';
+    btn.disabled = false;
+  }
+}
+function getFilteredPool() {
+  return PLAYERS.filter(p =>
+    (selectedTeam === 'ALL' || p.team === selectedTeam) &&
+    (selectedDecade === 'ALL' || p.decade === selectedDecade)
+  );
+}
+function launchClassic() {
+  gameMode = 'classic';
+  score=0; streak=0; roundNum=0; roundHistory=[];
+  const pool = getFilteredPool();
+  queue = shuffle(pool).slice(0, Math.min(TOTAL_CLASSIC, pool.length));
+  setBadges();
+  updateScoreBar();
+  showGame();
+  startRound();
+}
+
+// ═══════════════════════════════════════════════
+// SUDDEN DEATH
+// ═══════════════════════════════════════════════
+function startSuddenDeath() {
+  gameMode = 'sudden';
+  difficulty = 'easy';
+  selectedTeam = 'ALL';
+  selectedDecade = 'ALL';
+  score=0; streak=0; roundNum=0; roundHistory=[]; lives=3;
+  queue = shuffle([...PLAYERS]);
+  setBadges();
+  updateScoreBar();
+  showGame();
+  startRound();
+}
+
+// ═══════════════════════════════════════════════
+// SPEED ROUND
+// ═══════════════════════════════════════════════
+function startSpeedSetup() {
+  hideAllScreens();
+  speedSelectedTeam = null;
+  buildTeamGrid('speed-team-grid', 'selectSpeedTeam');
+  document.getElementById('speed-screen').style.display = 'flex';
+}
+function selectSpeedTeam(team) {
+  speedSelectedTeam = team;
+  document.querySelectorAll('#speed-team-grid .team-btn').forEach(b => b.classList.remove('selected'));
+  const btn = document.getElementById('spteam-'+team.replace(/ /g,'_'));
+  if (btn) btn.classList.add('selected');
+  const pool = PLAYERS.filter(p => p.team === team);
+  const confirmBtn = document.getElementById('speed-confirm-btn');
+  const warn = document.getElementById('speed-warning');
+  if (pool.length < 2) {
+    warn.innerHTML = `<div class="warn-box">⚠️ Not enough players for this team.</div>`;
+    confirmBtn.disabled = true; confirmBtn.textContent = 'SELECT A TEAM FIRST';
+  } else {
+    warn.innerHTML = '';
+    confirmBtn.disabled = false;
+    confirmBtn.textContent = `PLAY ${team.toUpperCase()} →`;
+  }
+}
+function launchSpeed() {
+  if (!speedSelectedTeam) return;
+  gameMode = 'speed';
+  difficulty = 'easy';
+  selectedTeam = speedSelectedTeam;
+  score=0; streak=0; roundNum=0; roundHistory=[]; speedCorrect=0;
+  const pool = PLAYERS.filter(p => p.team === speedSelectedTeam);
+  queue = shuffle([...pool, ...shuffle(pool), ...shuffle(pool)]).slice(0, 50); // loop pool for duration
+  setBadges();
+  updateScoreBar();
+  showGame();
+  document.getElementById('timer-bar-wrap').style.display = 'block';
+  startSpeedTimer();
+  startRound();
+}
+function startSpeedTimer() {
+  speedSeconds = SPEED_DURATION;
+  updateTimerBar();
+  speedTimer = setInterval(() => {
+    speedSeconds--;
+    updateTimerBar();
+    const el = document.getElementById('speed-time-left');
+    if (el) {
+      el.textContent = speedSeconds + 's';
+      el.className = 'speed-timer-display' + (speedSeconds <= 10 ? ' urgent' : '');
+    }
+    if (speedSeconds <= 0) {
+      clearInterval(speedTimer);
+      showGameOver();
+    }
+  }, 1000);
+}
+function updateTimerBar() {
+  const bar = document.getElementById('timer-bar');
+  if (!bar) return;
+  const pct = (speedSeconds / SPEED_DURATION) * 100;
+  bar.style.width = pct + '%';
+  bar.style.background = speedSeconds <= 10 ? 'var(--red)' : speedSeconds <= 20 ? 'var(--accent)' : 'var(--green)';
+  bar.style.transition = speedSeconds === SPEED_DURATION ? 'none' : 'width 1s linear';
+}
+
+// ═══════════════════════════════════════════════
+// REVERSE MODE
+// ═══════════════════════════════════════════════
+function startReverse() {
+  gameMode = 'reverse';
+  difficulty = 'easy';
+  selectedTeam = 'ALL';
+  selectedDecade = 'ALL';
+  score=0; streak=0; roundNum=0; roundHistory=[];
+  queue = shuffle([...PLAYERS]).slice(0, TOTAL_CLASSIC);
+  setBadges();
+  updateScoreBar();
+  showGame();
+  startRound();
+}
+
+// ═══════════════════════════════════════════════
+// CORE GAME LOOP
+// ═══════════════════════════════════════════════
+async function startRound() {
+  const total = gameMode === 'sudden' ? 999 : queue.length;
+  if (gameMode !== 'sudden' && gameMode !== 'speed' && roundNum >= queue.length) { showGameOver(); return; }
+  answered = false;
+  hintUsed = false;
+
+  const player = gameMode === 'sudden' ? PLAYERS[roundNum % PLAYERS.length] : queue[roundNum % queue.length];
+  const tc = TEAMS[player.team] || {c1:"#555",c2:"#aaa",c3:"#777"};
+
+  document.getElementById('round-num').textContent = gameMode === 'sudden'
+    ? `#${roundNum+1}`
+    : gameMode === 'speed'
+    ? `${speedCorrect} ✓`
+    : `${roundNum+1}/${queue.length}`;
+
+  if (gameMode === 'reverse') {
+    renderReverseRound(player);
+    return;
+  }
+
+  const opts = shuffle([player, ...getWrongs(player)]);
+  const isPhotoRound = roundNum % 2 === 0;
+  const optCols = difficulty==='hard' ? 'grid-template-columns:1fr 1fr 1fr' : 'grid-template-columns:1fr 1fr';
+
+  const optsHTML = opts.map(p => {
+    const sn = p.name.replace(/\\/g,"\\\\").replace(/'/g,"\\'");
+    const cn = player.name.replace(/\\/g,"\\\\").replace(/'/g,"\\'");
+    return `<button class="opt-btn" onclick="guess('${sn}','${cn}',this)">${p.name}</button>`;
+  }).join('');
+
+  const clubClue = difficulty==='hard'
+    ? `<div class="clue team-clue" style="border-left-color:${tc.c1}"><div class="clue-label">Club</div><div class="clue-val hidden" id="hidden-club">???</div></div>`
+    : `<div class="clue team-clue" style="border-left-color:${tc.c1}"><div class="clue-label">Club</div><div class="clue-val">${player.team}</div></div>`;
+  const stateClue = difficulty==='hard' ? '' :
+    `<div class="clue"><div class="clue-label">Home state</div><div class="clue-val">${player.state}</div></div>`;
+
+  const livesHTML = gameMode==='sudden'
+    ? `<div class="lives-row">${[...Array(3)].map((_,i)=>`<div class="life${i>=lives?' lost':''}">❤️</div>`).join('')}</div>`
+    : '';
+  const speedHTML = gameMode==='speed'
+    ? `<div class="speed-timer-display${speedSeconds<=10?' urgent':''}" id="speed-time-left">${speedSeconds}s</div>` : '';
+  const hintHTML = difficulty==='hard'
+    ? `<button class="hint-btn" id="hint-btn" onclick="useHint('${player.team.replace(/'/g,"\\'")}','${player.state}')">💡 Hint (-${hintPenalty}pts): Reveal club & state</button>`
+    : '';
+
+  const cardHTML = isPhotoRound
+    ? `<div class="card">${colourStrip(player.team)}<div class="player-visual"><div class="photo-wrap" id="photo-area"><div class="photo-loading">⏳</div></div></div><div class="clues">${clubClue}<div class="clue"><div class="clue-label">Position</div><div class="clue-val">${player.pos}</div></div>${stateClue}<div class="clue"><div class="clue-label">Career games</div><div class="clue-val">${player.games}</div></div></div></div>`
+    : `<div class="card">${colourStrip(player.team)}<div class="player-visual">${jerseyMini(tc.c1,tc.c2,tc.c3,72)}</div><div class="clues">${clubClue}<div class="clue"><div class="clue-label">Position</div><div class="clue-val">${player.pos}</div></div>${stateClue}<div class="clue"><div class="clue-label">Career games</div><div class="clue-val">${player.games}</div></div></div></div>`;
+
+  document.getElementById('main').innerHTML = `
+    <div class="round-badge">${isPhotoRound?'📷 Photo round':'🧩 Clues round'}</div>
+    ${livesHTML}${speedHTML}
+    ${cardHTML}
+    ${hintHTML}
+    <div class="options" style="${optCols}">${optsHTML}</div>
+    <div class="result-msg" id="result-msg"></div>
+    <div id="stats-area"></div>
+    <div id="next-area"></div>`;
+
+  if (isPhotoRound) {
+    fetchPhoto(player.wiki).then(src => {
+      const area = document.getElementById('photo-area');
+      if (!area) return;
+      if (src) {
+        area.innerHTML = `<img src="${src}" alt="${player.name}" onerror="this.parentElement.innerHTML='<div class=\\'photo-fallback\\'>${jerseyMini(tc.c1,tc.c2,tc.c3,60).replace(/"/g,"'")}<span>No photo</span></div>'">`;
+      } else {
+        area.innerHTML = `<div class="photo-fallback">${jerseyMini(tc.c1,tc.c2,tc.c3,60)}<span>No photo</span></div>`;
+      }
+    });
+  }
+}
+
+function renderReverseRound(player) {
+  const teamOpts = shuffle(Object.keys(TEAMS).filter(t => t !== player.team)).slice(0, 5);
+  teamOpts.push(player.team);
+  const opts = shuffle(teamOpts);
+  const optsHTML = opts.map(t => {
+    const tc = TEAMS[t];
+    const tn = t.replace(/'/g,"\\'");
+    const ct = player.team.replace(/'/g,"\\'");
+    return `<button class="team-opt-btn" onclick="guessReverse('${tn}','${ct}',this)">
+      <div class="team-opt-swatch"><span style="background:${tc.c1}"></span><span style="background:${tc.c2}"></span></div>
+      ${t}
+    </button>`;
+  }).join('');
+  document.getElementById('main').innerHTML = `
+    <div class="round-badge">🔄 Reverse round ${roundNum+1}/${queue.length}</div>
+    <div class="reverse-name-card">
+      <div class="reverse-sub">Which club does this player belong to?</div>
+      <div class="reverse-name">${player.name}</div>
+      <div class="reverse-sub">${player.pos} · ${player.games} games · from ${player.state}</div>
+    </div>
+    <div class="options" style="grid-template-columns:1fr">${optsHTML}</div>
+    <div class="result-msg" id="result-msg"></div>
+    <div id="stats-area"></div>
+    <div id="next-area"></div>`;
+}
+
+function useHint(team, state) {
+  if (hintUsed || answered) return;
+  hintUsed = true;
+  const hintBtn = document.getElementById('hint-btn');
+  if (hintBtn) { hintBtn.disabled = true; hintBtn.textContent = `💡 Hint used (-${hintPenalty}pts)`; }
+  const hiddenClub = document.getElementById('hidden-club');
+  if (hiddenClub) {
+    hiddenClub.classList.remove('hidden');
+    hiddenClub.textContent = team;
+    hiddenClub.parentElement.innerHTML = `<div class="clue-label">Club</div><div class="clue-val">${team}</div>`;
+  }
+  // Also reveal state
+  const clues = document.querySelectorAll('.clue');
+  clues.forEach(c => {
+    if (c.querySelector('.clue-label')?.textContent === 'Home state' && c.querySelector('.clue-val')?.textContent === '') {
+      c.querySelector('.clue-val').textContent = state;
+    }
+  });
+  playSound('hint');
+}
+
+function guess(chosen, correct, btn) {
+  if (answered) return;
+  answered = true;
+  const isCorrect = chosen === correct;
+  const player = gameMode === 'sudden' ? PLAYERS[roundNum % PLAYERS.length] : queue[roundNum % queue.length];
+  document.querySelectorAll('.opt-btn').forEach(b => {
+    b.disabled = true;
+    if (b.textContent.trim() === correct) b.classList.add('correct');
+  });
+  if (!isCorrect) btn.classList.add('wrong');
+  resolveGuess(isCorrect, player);
+}
+
+function guessReverse(chosen, correct, btn) {
+  if (answered) return;
+  answered = true;
+  const isCorrect = chosen === correct;
+  const player = queue[roundNum];
+  document.querySelectorAll('.team-opt-btn').forEach(b => {
+    b.disabled = true;
+    if (b.textContent.trim() === correct) b.classList.add('correct');
+  });
+  if (!isCorrect) btn.classList.add('wrong');
+  resolveGuess(isCorrect, player);
+}
+
+function resolveGuess(isCorrect, player) {
+  const basePts = difficulty==='hard' ? 15 : 10;
+  const pts = isCorrect ? (hintUsed ? Math.max(0, basePts - hintPenalty) : basePts) : 0;
+  const msg = document.getElementById('result-msg');
+
+  if (isCorrect) {
+    score += pts; streak++;
+    if (gameMode === 'speed') speedCorrect++;
+    msg.className = 'result-msg correct';
+    msg.textContent = streak > 2
+      ? `🔥🔥 ${streak} in a row! (+${pts})`
+      : streak > 1
+      ? `🔥 Correct! ${streak} in a row (+${pts})`
+      : `✓ Correct! (+${pts})`;
+    playSound('correct');
+    if (streak >= 5) triggerStreakEffect();
+  } else {
+    if (gameMode === 'sudden') {
+      lives--;
+      if (lives <= 0) {
+        playSound('wrong');
+        showGameOver();
+        return;
+      }
+    }
+    streak = 0;
+    msg.className = 'result-msg wrong';
+    msg.textContent = `✗ It was ${player.name}${gameMode==='reverse'?' ('+player.team+')':''}`;
+    playSound('wrong');
+  }
+
+  roundHistory.push({player, isCorrect, pts});
+  document.getElementById('score').textContent = score;
+  document.getElementById('header-score').textContent = score;
+  document.getElementById('streak').textContent = streak;
+
+  if (gameMode !== 'speed') {
+    showPlayerStats(player, isCorrect);
+    const isLast = roundNum >= queue.length - 1;
+    const label = (gameMode === 'sudden' && lives > 0) ? 'NEXT →'
+      : isLast ? 'SEE RESULTS →' : 'NEXT PLAYER →';
+    document.getElementById('next-area').innerHTML =
+      `<button class="next-btn" onclick="nextRound()">${label}</button>`;
+  } else {
+    // Speed: auto-advance after 0.8s
+    setTimeout(() => {
+      if (speedSeconds > 0) { roundNum++; startRound(); }
+    }, 800);
+  }
+
+  // Check perfect score
+  if (!isCorrect && gameMode !== 'sudden') return;
+  const total = queue.length;
+  if (isCorrect && roundNum === total - 1 && score === total * basePts) {
+    setTimeout(() => launchConfetti(), 400);
+  }
+}
+
+function nextRound() {
+  roundNum++;
+  if (gameMode === 'sudden' && lives <= 0) { showGameOver(); return; }
+  if (gameMode !== 'sudden' && roundNum >= queue.length) { showGameOver(); return; }
+  startRound();
+}
+
+// ═══════════════════════════════════════════════
+// PLAYER STATS (pulls from Wikipedia)
+// ═══════════════════════════════════════════════
+async function showPlayerStats(player, isCorrect) {
+  const area = document.getElementById('stats-area');
+  if (!area) return;
+  const tc = TEAMS[player.team] || {c1:"#555"};
+  area.innerHTML = `<div class="stats-panel">
+    <div class="stats-panel-title">📊 ${player.name}</div>
+    <div class="stats-grid">
+      <div class="stat-item"><div class="stat-label">Club</div><div class="stat-val" style="font-size:11px;line-height:1.2">${player.team}</div></div>
+      <div class="stat-item"><div class="stat-label">Position</div><div class="stat-val">${player.pos}</div></div>
+      <div class="stat-item"><div class="stat-label">State</div><div class="stat-val">${player.state}</div></div>
+      <div class="stat-item"><div class="stat-label">Games</div><div class="stat-val highlight">${player.games}</div></div>
+      <div class="stat-item"><div class="stat-label">Draft yr</div><div class="stat-val">${player.draftyear}</div></div>
+      <div class="stat-item"><div class="stat-label">Era</div><div class="stat-val">${player.decade}</div></div>
+    </div>
+    <div class="stat-bio">${player.bio}</div>
+    <div id="wiki-extra">⏳ Loading extra stats…</div>
+    <a class="wiki-link" href="https://en.wikipedia.org/wiki/${player.wiki}" target="_blank">📖 Full Wikipedia article →</a>
+  </div>`;
+
+  // Fetch extra stats from Wikipedia extract
+  try {
+    const url = `https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(player.wiki)}&prop=extracts&exintro=1&explaintext=1&format=json&origin=*`;
+    const res = await fetch(url);
+    const data = await res.json();
+    const page = Object.values(data.query.pages)[0];
+    const extract = page?.extract || '';
+    // Pull first 2 sentences only
+    const sentences = extract.match(/[^.!?]+[.!?]+/g) || [];
+    const summary = sentences.slice(0,2).join(' ').trim();
+    const extra = document.getElementById('wiki-extra');
+    if (extra && summary) extra.innerHTML = `<div class="stat-bio" style="margin-top:6px;color:var(--text);opacity:0.75">${summary}</div>`;
+    else if (extra) extra.innerHTML = '';
+  } catch(e) {
+    const extra = document.getElementById('wiki-extra');
+    if (extra) extra.innerHTML = '';
+  }
+}
+
+// ═══════════════════════════════════════════════
+// GAME OVER
+// ═══════════════════════════════════════════════
+function showGameOver() {
+  if (speedTimer) { clearInterval(speedTimer); speedTimer = null; }
+  document.getElementById('timer-bar-wrap').style.display = 'none';
+
+  let maxScore, pct, trophy, titleMsg, subtitle;
+
+  if (gameMode === 'speed') {
+    maxScore = speedCorrect * 10;
+    pct = 0;
+    trophy = speedCorrect >= 15 ? '🏆' : speedCorrect >= 8 ? '⭐' : '🦘';
+    titleMsg = speedCorrect >= 15 ? 'Lightning fast!' : speedCorrect >= 8 ? 'Solid speed!' : 'Keep practising!';
+    subtitle = `${speedCorrect} correct in 60 seconds · ${selectedTeam}`;
+  } else if (gameMode === 'sudden') {
+    maxScore = roundNum * (difficulty==='hard'?15:10);
+    pct = 0;
+    trophy = roundNum >= 20 ? '🏆' : roundNum >= 10 ? '⭐' : '🦘';
+    titleMsg = roundNum >= 20 ? 'Unstoppable!' : roundNum >= 10 ? 'Solid run!' : 'Tough luck!';
+    subtitle = `Survived ${roundNum} rounds`;
+  } else {
+    maxScore = queue.length * (difficulty==='hard'?15:10);
+    pct = Math.round((score/maxScore)*100);
+    trophy = pct>=90?'🏆':pct>=70?'⭐':'🦘';
+    titleMsg = pct>=90?'Footy genius!':pct>=70?'Solid effort!':'Better luck next time!';
+    subtitle = `${pct}% · ${difficulty==='hard'?'Hard':'Easy'} · ${selectedTeam==='ALL'?'All teams':selectedTeam}${selectedDecade!=='ALL'?' · '+selectedDecade:''}`;
+  }
+
+  // Save daily result
+  if (gameMode === 'daily') {
+    localStorage.setItem(getDailyKey(), JSON.stringify({score, max:maxScore, pct, dots: roundHistory.map(r=>r.isCorrect?'🟢':'🔴').join('')}));
+  }
+
+  if (pct === 100) setTimeout(launchConfetti, 300);
+
+  const historyHTML = roundHistory.map(r => `
+    <div class="history-row">
+      <div class="history-dot ${r.isCorrect?'correct':'wrong'}"></div>
+      <div style="flex:1"><div class="history-name">${r.player.name}</div><div class="history-team">${r.player.team} · ${r.player.pos}</div></div>
+      <div class="history-pts">${r.isCorrect?`+${r.pts}`:'0'}</div>
+    </div>`).join('');
+
+  const finalScoreHTML = gameMode==='speed'
+    ? `<div class="final-score">${speedCorrect}<span style="font-size:18px;color:var(--muted)"> correct</span></div>`
+    : gameMode==='sudden'
+    ? `<div class="final-score">${roundNum}<span style="font-size:18px;color:var(--muted)"> rounds</span></div>`
+    : `<div class="final-score">${score}<span style="font-size:18px;color:var(--muted)">/${maxScore}</span></div>`;
+
+  document.getElementById('main').innerHTML = `
+    <div class="gameover">
+      <div class="trophy">${trophy}</div>
+      <h2>${titleMsg}</h2>
+      ${finalScoreHTML}
+      <p>${subtitle}</p>
+      <div class="gameover-btns">
+        <button class="share-btn" onclick="shareScore()">📋 Share Score</button>
+        <button class="restart-btn" onclick="restartSameMode()">▶ Play Again</button>
+        <button class="home-btn" onclick="showHome()">🏠 Home</button>
+      </div>
+    </div>
+    ${roundHistory.length ? `<div class="round-history"><div class="history-title">Round by round</div>${historyHTML}</div>` : ''}`;
+}
+
+function restartSameMode() {
+  if (gameMode==='classic') launchClassic();
+  else if (gameMode==='daily') startDailyChallenge();
+  else if (gameMode==='sudden') startSuddenDeath();
+  else if (gameMode==='speed') launchSpeed();
+  else if (gameMode==='reverse') startReverse();
+}
+
+// ═══════════════════════════════════════════════
+// SHARE
+// ═══════════════════════════════════════════════
+function shareScore() {
+  let text;
+  const dots = roundHistory.map(r=>r.isCorrect?'🟢':'🔴').join('');
+  const modeLabel = {classic:'Classic',daily:'Daily Challenge',sudden:'Sudden Death',speed:'Speed Round',reverse:'Reverse Mode'}[gameMode];
+  if (gameMode==='speed') {
+    text = `🏉 AFL Player Quiz\n⚡ Speed Round · ${selectedTeam}\n${speedCorrect} correct in 60s\n${dots}`;
+  } else if (gameMode==='sudden') {
+    text = `🏉 AFL Player Quiz\n💀 Sudden Death\nSurvived ${roundNum} rounds\n${dots}`;
+  } else {
+    const maxScore = queue.length*(difficulty==='hard'?15:10);
+    const pct = Math.round((score/maxScore)*100);
+    text = `🏉 AFL Player Quiz\n${modeLabel}\nScore: ${score}/${maxScore} (${pct}%)\n${dots}`;
+  }
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(()=>showToast('📋 Copied to clipboard!'));
+  } else {
+    const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);showToast('📋 Copied!');
+  }
+}
+
+// ═══════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════
+function setBadges() {
+  const row = document.getElementById('badge-row');
+  const modeLabel = {classic:'Classic',daily:'Daily',sudden:'Sudden Death',speed:'Speed',reverse:'Reverse'}[gameMode];
+  const modeClass = {classic:'easy',daily:'daily',sudden:'sudden',speed:'speed',reverse:'reverse'}[gameMode];
+  const badges = [`<span class="badge ${modeClass}">${modeLabel}</span>`];
+  if (gameMode==='classic') badges.push(`<span class="badge ${difficulty}">${difficulty==='easy'?'Easy':'Hard'}</span>`);
+  if (selectedTeam!=='ALL') badges.push(`<span class="badge team">${selectedTeam.split(' ').slice(-1)[0]}</span>`);
+  if (selectedDecade!=='ALL') badges.push(`<span class="badge decade">${selectedDecade}</span>`);
+  row.innerHTML = badges.join('');
+}
+function updateScoreBar() {
+  document.getElementById('score').textContent = '0';
+  document.getElementById('streak').textContent = '0';
+  document.getElementById('round-num').textContent = '1/10';
+  document.getElementById('header-score').textContent = '0';
+}
+function getWrongs(correct) {
+  const count = difficulty==='hard' ? 5 : 3;
+  return shuffle(PLAYERS.filter(p=>p.name!==correct.name)).slice(0,count);
+}
+async function fetchPhoto(wikiTitle) {
+  if (photoCache[wikiTitle] !== undefined) return photoCache[wikiTitle];
+  try {
+    const url = `https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(wikiTitle)}&prop=pageimages&pithumbsize=300&format=json&piprop=thumbnail&origin=*`;
+    const res = await fetch(url);
+    const data = await res.json();
+    const page = Object.values(data.query.pages)[0];
+    const src = page?.thumbnail?.source || null;
+    photoCache[wikiTitle] = src; return src;
+  } catch(e) { photoCache[wikiTitle]=null; return null; }
+}
+function shuffle(arr) {
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+function jerseyMini(c1,c2,c3,size=64) {
+  const h=Math.round(size*1.1);
+  return `<svg width="${size}" height="${h}" viewBox="0 0 100 110" xmlns="http://www.w3.org/2000/svg">
+    <defs><clipPath id="jc"><path d="M30,8 L5,30 L18,38 L18,100 L82,100 L82,38 L95,30 L70,8 Q60,2 50,2 Q40,2 30,8Z"/></clipPath></defs>
+    <path d="M30,8 L5,30 L18,38 L18,100 L82,100 L82,38 L95,30 L70,8 Q60,2 50,2 Q40,2 30,8Z" fill="${c1}"/>
+    <rect x="18" y="38" width="64" height="22" fill="${c2}" clip-path="url(#jc)"/>
+    <path d="M18,38 L18,100 L30,100 L30,38Z" fill="${c3}" clip-path="url(#jc)"/>
+    <path d="M70,38 L70,100 L82,100 L82,38Z" fill="${c3}" clip-path="url(#jc)"/>
+    <path d="M30,8 L5,30 L18,38 L18,100 L82,100 L82,38 L95,30 L70,8 Q60,2 50,2 Q40,2 30,8Z" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
+    <text x="50" y="80" text-anchor="middle" font-size="18" font-weight="700" fill="${c2}" opacity="0.8" font-family="sans-serif">?</text>
+  </svg>`;
+}
+function colourStrip(team) {
+  const t=TEAMS[team]||{c1:"#444",c2:"#666",c3:"#888"};
+  return `<div class="colour-strip"><span style="background:${t.c1}"></span><span style="background:${t.c2}"></span><span style="background:${t.c3}"></span></div>`;
+}
+function buildTeamGrid(gridId, fnName) {
+  const grid = document.getElementById(gridId);
+  if (!grid) return;
+  const prefix = fnName==='selectSpeedTeam' ? 'spteam-' : 'tbtn-';
+  grid.innerHTML = Object.keys(TEAMS).sort().map(t => {
+    const tc=TEAMS[t], count=PLAYERS.filter(p=>p.team===t).length;
+    const short=t.replace(/ (Magpies|Bombers|Lions|Tigers|Hawks|Blues|Saints|Swans|Eagles|Bulldogs|Cats|Dockers|Demons|Power|Giants|Crows|Suns)$/,'');
+    return `<button class="team-btn" id="${prefix}${t.replace(/ /g,'_')}" onclick="${fnName}('${t.replace(/'/g,"\\'")}')">
+      <div class="team-swatch"><span style="background:${tc.c1}"></span><span style="background:${tc.c2}"></span></div>
+      <div><div class="team-btn-name">${short}</div><div class="team-count">${count} players</div></div>
+    </button>`;
+  }).join('');
+}
+function showToast(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2400);
+}
+
+// ═══════════════════════════════════════════════
+// SOUNDS (Web Audio API - no external files needed)
+// ═══════════════════════════════════════════════
+let audioCtx = null;
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+function playSound(type) {
+  try {
+    const ctx = getAudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    if (type === 'correct') {
+      osc.frequency.setValueAtTime(523, ctx.currentTime);
+      osc.frequency.setValueAtTime(659, ctx.currentTime + 0.1);
+      osc.frequency.setValueAtTime(784, ctx.currentTime + 0.2);
+      gain.gain.setValueAtTime(0.15, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+      osc.start(ctx.currentTime); osc.stop(ctx.currentTime + 0.5);
+    } else if (type === 'wrong') {
+      osc.frequency.setValueAtTime(200, ctx.currentTime);
+      osc.frequency.setValueAtTime(150, ctx.currentTime + 0.1);
+      gain.gain.setValueAtTime(0.15, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
+      osc.start(ctx.currentTime); osc.stop(ctx.currentTime + 0.3);
+    } else if (type === 'hint') {
+      osc.frequency.setValueAtTime(440, ctx.currentTime);
+      gain.gain.setValueAtTime(0.08, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.2);
+      osc.start(ctx.currentTime); osc.stop(ctx.currentTime + 0.2);
+    }
+  } catch(e) {}
+}
+
+// ═══════════════════════════════════════════════
+// CONFETTI
+// ═══════════════════════════════════════════════
+function launchConfetti() {
+  const canvas = document.getElementById('confetti-canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const pieces = Array.from({length:120}, () => ({
+    x: Math.random() * canvas.width,
+    y: -10 - Math.random() * 100,
+    w: 6 + Math.random() * 8,
+    h: 10 + Math.random() * 10,
+    color: ['#f5a623','#3ecf6e','#4a9eff','#f05252','#fff','#a78bfa'][Math.floor(Math.random()*6)],
+    rot: Math.random() * 360,
+    vx: (Math.random()-0.5) * 4,
+    vy: 2 + Math.random() * 4,
+    vr: (Math.random()-0.5) * 8,
+  }));
+  let frame = 0;
+  function draw() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    pieces.forEach(p => {
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot*Math.PI/180);
+      ctx.fillStyle=p.color; ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h); ctx.restore();
+      p.x+=p.vx; p.y+=p.vy; p.rot+=p.vr; p.vy+=0.05;
+    });
+    frame++;
+    if (frame < 180) requestAnimationFrame(draw);
+    else ctx.clearRect(0,0,canvas.width,canvas.height);
+  }
+  draw();
+}
+
+// ═══════════════════════════════════════════════
+// STREAK EFFECT
+// ═══════════════════════════════════════════════
+function triggerStreakEffect() {
+  showToast(`🔥 ${streak} streak! You're on fire!`);
+}
+
+// ═══════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════
+showHome();
+</script>
+</body>
+</html>
